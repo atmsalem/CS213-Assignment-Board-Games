@@ -1,42 +1,72 @@
 #include "BoardGame_Framework.h"
-#include "XO_Game.h"
-#include <iostream>
+#include "Numerical_Game.h"
+#include "Memory_Game.h"
 
-void play_xo() {
-    auto ui = std::make_shared<XOConsoleUI>();
-    auto board = std::make_shared<XOBoard>();
+#include <iostream>
+#include <limits>
+#include <memory>
+
+namespace {
+
+void clear_bad_input() {
+    std::cin.clear();
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+}
+
+int read_menu_choice(int min_val, int max_val) {
+    int choice = 0;
+    while (true) {
+        if (std::cin >> choice && choice >= min_val && choice <= max_val) {
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            return choice;
+        }
+        std::cout << "Invalid choice. Please enter a number between "
+                  << min_val << " and " << max_val << ": ";
+        clear_bad_input();
+    }
+}
+
+void play_numerical_game() {
+    auto ui = std::make_shared<NumericalConsoleUI>();
+    auto board = std::make_shared<NumericalBoard>();
     auto players = ui->setup_players();
 
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
+    bgf::GameEngine<int> engine(board, players, ui);
+    engine.run();
 }
+
+void play_memory_game() {
+    auto ui = std::make_shared<MemoryConsoleUI>();
+    auto board = std::make_shared<MemoryBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> engine(board, players, ui);
+    engine.run();
+}
+
+} // namespace
 
 int main() {
     while (true) {
-        std::cout << "\n==============================\n"
-            << "   FCAI Board Games Menu\n"
-            << "==============================\n"
-            << "1. Classic X-O (3x3)\n"
-            << "0. Exit\n"
-            << "Choose a game: ";
+        std::cout << "\n====================================\n";
+        std::cout << "     FCAI Board Games Menu (Part 1)\n";
+        std::cout << "====================================\n";
+        std::cout << "1. Numerical Tic-Tac-Toe (#9)\n";
+        std::cout << "2. Memory Tic-Tac-Toe (#13)\n";
+        std::cout << "0. Exit\n";
+        std::cout << "Choose an option: ";
 
-        int choice;
-        if (!(std::cin >> choice)) {
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            continue;
-        }
+        int choice = read_menu_choice(0, 2);
 
-        if (choice == 0) break;
-
-        switch (choice) {
-        case 1:
-            play_xo();
+        if (choice == 0) {
+            std::cout << "Exiting program. Good luck!\n";
             break;
-        default:
-            std::cout << "Invalid choice. Try again.\n";
-            break;
+        } else if (choice == 1) {
+            play_numerical_game();
+        } else if (choice == 2) {
+            play_memory_game();
         }
     }
+
     return 0;
 }
