@@ -1,0 +1,8 @@
+CAT
+DOG
+CAR
+SUN
+BAT
+PEN
+MAN
+BOY

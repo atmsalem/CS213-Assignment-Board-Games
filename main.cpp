@@ -1,6 +1,8 @@
 #include "BoardGame_Framework.h"
 #include "Numerical_Game.h"
 #include "Memory_Game.h"
+#include "FiveByFive_Game.h"
+#include "Word_Game.h"
 
 #include <iostream>
 #include <limits>
@@ -44,7 +46,25 @@ void play_memory_game() {
     engine.run();
 }
 
-} // namespace
+void play_five_by_five_game() {
+    auto ui = std::make_shared<FiveByFiveConsoleUI>();
+    auto board = std::make_shared<FiveByFiveBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> engine(board, players, ui);
+    engine.run();
+}
+
+void play_word_game() {
+    auto ui = std::make_shared<WordConsoleUI>();
+    auto board = std::make_shared<WordBoard>("dic.txt");
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> engine(board, players, ui);
+    engine.run();
+}
+
+} 
 
 int main() {
     while (true) {
@@ -53,10 +73,12 @@ int main() {
         std::cout << "====================================\n";
         std::cout << "1. Numerical Tic-Tac-Toe (#9)\n";
         std::cout << "2. Memory Tic-Tac-Toe (#13)\n";
+        std::cout << "3. 5x5 Tic Tac Toe (#3)\n";
+        std::cout << "4. Word Tic-Tac-Toe (#4)\n";
         std::cout << "0. Exit\n";
         std::cout << "Choose an option: ";
 
-        int choice = read_menu_choice(0, 2);
+        int choice = read_menu_choice(0, 4);
 
         if (choice == 0) {
             std::cout << "Exiting program. Good luck!\n";
@@ -65,6 +87,10 @@ int main() {
             play_numerical_game();
         } else if (choice == 2) {
             play_memory_game();
+        } else if (choice == 3) {
+            play_five_by_five_game();
+        } else if (choice == 4) {
+            play_word_game();
         }
     }
 
