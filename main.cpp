@@ -2,6 +2,7 @@
 #include "Numerical_Game.h"
 #include "Memory_Game.h"
 #include "Misere_game.h"
+#include "Diamond_game.h"
 
 #include <iostream>
 #include <limits>
@@ -54,6 +55,15 @@ void play_misere_game() {
     engine.run();
 }
 
+void play_diamond_game() {
+    auto ui = std::make_shared<DiamondConsoleUI>();
+    auto board = std::make_shared<DiamondBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> engine(board, players, ui);
+    engine.run();
+}
+
 } // namespace
 
 int main() {
@@ -64,10 +74,11 @@ int main() {
         std::cout << "1. Numerical Tic-Tac-Toe (#9)\n";
         std::cout << "2. Memory Tic-Tac-Toe (#13)\n";
         std::cout << "3. Misere Tic-Tac-Toe\n";
+        std::cout << "4. Diamond Tic-Tac-Toe\n";
         std::cout << "0. Exit\n";
         std::cout << "Choose an option: ";
 
-        int choice = read_menu_choice(0, 3);
+        int choice = read_menu_choice(0, 4);
 
         if (choice == 0) {
             std::cout << "Exiting program. Good luck!\n";
@@ -79,6 +90,9 @@ int main() {
         }
         else if (choice == 3) {
             play_misere_game();
+        }
+        else if (choice == 4) {
+            play_diamond_game();
         }
 
     }
