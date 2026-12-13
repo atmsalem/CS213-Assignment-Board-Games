@@ -9,10 +9,10 @@
 
 class DiamondBoard : public bgf::Board<char> {
 private:
-    static constexpr char BLANK = ' ';
-    static constexpr char BLOCKED = '#';
     static constexpr int SIZE = 7;
     static constexpr int MAX_MOVES = 25;
+    static constexpr char BLANK = ' ';
+    static constexpr char BLOCKED = '#';
 
     bool is_diamond_cell(int x, int y) const;
     bool has_line_in_direction(char symbol, int dx, int dy, int target_len) const;
@@ -23,11 +23,21 @@ public:
     bool update_board(const bgf::Move<char>& move) override;
     bool undo_move(const bgf::Move<char>& move) override;
     bool is_win(const bgf::Player<char>& player) const override;
-    bool is_lose(const bgf::Player<char>& player) const override;
     bool is_draw(const bgf::Player<char>& player) const override;
 
     std::unique_ptr<bgf::Board<char>> clone() const override;
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
+};
+
+class DiamondAIPlayer : public bgf::Player<char> {
+private:
+    char get_opponent_symbol() const;
+    int evaluate_board(const bgf::Board<char>& board) const;
+    int minimax(bgf::Board<char>& board, int depth, int max_depth, bool is_maximizing, int alpha, int beta) const;
+
+public:
+    DiamondAIPlayer(std::string name, char symbol);
+    std::optional<bgf::Move<char>> choose_move() override;
 };
 
 class DiamondConsoleUI : public bgf::ConsoleUI<char> {
