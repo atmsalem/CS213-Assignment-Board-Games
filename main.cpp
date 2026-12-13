@@ -3,6 +3,8 @@
 #include "Memory_Game.h"
 #include "FiveByFive_Game.h"
 #include "Word_Game.h"
+#include "Misere_game.h"
+#include "Diamond_game.h"
 
 #include <iostream>
 #include <limits>
@@ -64,7 +66,25 @@ void play_word_game() {
     engine.run();
 }
 
-} 
+void play_misere_game() {
+    auto ui = std::make_shared<MisereConsoleUI>();
+    auto board = std::make_shared<MisereBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> engine(board, players, ui);
+    engine.run();
+}
+
+void play_diamond_game() {
+    auto ui = std::make_shared<DiamondConsoleUI>();
+    auto board = std::make_shared<DiamondBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> engine(board, players, ui);
+    engine.run();
+}
+
+} // namespace
 
 int main() {
     while (true) {
@@ -75,10 +95,12 @@ int main() {
         std::cout << "2. Memory Tic-Tac-Toe (#13)\n";
         std::cout << "3. 5x5 Tic Tac Toe (#3)\n";
         std::cout << "4. Word Tic-Tac-Toe (#4)\n";
+        std::cout << "5. Misere Tic-Tac-Toe\n";
+        std::cout << "6. Diamond Tic-Tac-Toe\n";
         std::cout << "0. Exit\n";
         std::cout << "Choose an option: ";
 
-        int choice = read_menu_choice(0, 4);
+        int choice = read_menu_choice(0, 6);
 
         if (choice == 0) {
             std::cout << "Exiting program. Good luck!\n";
@@ -91,6 +113,10 @@ int main() {
             play_five_by_five_game();
         } else if (choice == 4) {
             play_word_game();
+        } else if (choice == 5) {
+            play_misere_game();
+        } else if (choice == 6) {
+            play_diamond_game();
         }
     }
 
