@@ -1,6 +1,6 @@
 #pragma once
- 
-#include "BoardGame_Framework.h" 
+
+#include "BoardGame_Framework.h"
 #include <array>
 #include <memory>
 #include <optional>
@@ -22,6 +22,16 @@ public:
 
     std::unique_ptr<bgf::Board<char>> clone() const override;
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
+};
+
+class MisereAIPlayer : public bgf::Player<char> {
+private:
+    char get_opponent_symbol() const;
+    int minimax(bgf::Board<char>& board, int depth, bool is_maximizing, int alpha, int beta) const;
+
+public:
+    MisereAIPlayer(std::string name, char symbol);
+    std::optional<bgf::Move<char>> choose_move() override;
 };
 
 class MisereConsoleUI : public bgf::ConsoleUI<char> {
