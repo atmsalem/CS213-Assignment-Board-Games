@@ -7,6 +7,8 @@
 #include "Diamond_game.h"
 #include "FourByFour_Game.h"
 #include "Pyramid_Game.h"
+#include "SUS_Game.h"
+#include "FourInARow_Game.h"
 
 #include <iostream>
 #include <limits>
@@ -104,6 +106,21 @@ void play_pyramid_game() {
     engine.run();
 }
 
+void play_sus() {
+    auto ui = std::make_shared<SUSConsoleUI>();
+    auto board = std::make_shared<SUSBoard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+void play_four_in_a_row() {
+    auto ui = std::make_shared<FourInARowConsoleUI>();
+    auto board = std::make_shared<FourInARowBoard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
 } // namespace
 
 int main() {
@@ -119,10 +136,12 @@ int main() {
         std::cout << "6. Diamond Tic-Tac-Toe\n";
         std::cout << "7. Four By Four Tic-Tac-Toe\n";
         std::cout << "8. Pyramid Tic-Tac-Toe\n";
+        std::cout << "9. SUS Tic-Tac-Toe\n";
+        std::cout << "10. Four in a Row\n";
         std::cout << "0. Exit\n";
         std::cout << "Choose an option: ";
 
-        int choice = read_menu_choice(0, 8);
+        int choice = read_menu_choice(0, 10);
 
         if (choice == 0) {
             std::cout << "Exiting program. Good luck!\n";
@@ -143,6 +162,10 @@ int main() {
             play_four_by_four_game();
         } else if (choice == 8) {
             play_pyramid_game();
+        } else if (choice == 9) {
+            play_sus();
+        } else if (choice == 10) {
+            play_four_in_a_row();
         }
     }
 
