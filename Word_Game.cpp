@@ -1,4 +1,5 @@
 #include "Word_Game.h"
+#include <algorithm>
 #include <cctype>
 #include <fstream>
 #include <iostream>
@@ -118,6 +119,129 @@ std::vector<bgf::Move<char>> WordBoard::get_valid_moves(char symbol) const {
     return moves;
 }
 
+WordSmartAI::WordSmartAI(const std::string& name, char symbol, const WordBoard* board, int depth)
+    : bgf::Player<char>(name, to_upper_char(symbol), bgf::PlayerType::AI),
+      board_ptr(board),
+      ai_symbol(to_upper_char(symbol)),
+      max_depth(depth) {
+}
+
+std::vector<char> WordSmartAI::get_candidate_letters() const {
+    std::vector<char> letters;
+    letters.reserve(26);
+    for (char ch = 'A'; ch <= 'Z'; ++ch) {
+        letters.push_back(ch);
+    }
+    return letters;
+}
+
+int WordSmartAI::score_state(const WordBoard& sim_board, int depth, bool is_ai_turn) const {
+    
+    if (sim_board.is_win(*this)) {
+        return is_ai_turn ? (-1000 - depth * 10) : (1000 + depth * 10);
+    }
+    return 0;
+}
+
+int WordSmartAI::search_best(WordBoard& sim_board, int depth, bool is_ai_turn, int alpha, int beta) const {
+    if (sim_board.is_win(*this)) {
+        return score_state(sim_board, depth, is_ai_turn);
+    }
+    if (depth == 0 || sim_board.get_valid_moves('A').empty()) {
+        return 0;
+    }
+
+    const auto& grid = sim_board.get_board_matrix();
+    auto letters = get_candidate_letters();
+
+    if (is_ai_turn) {
+        int best = std::numeric_limits<int>::min();
+        for (int r = 0; r < static_cast<int>(grid.size()); ++r) {
+            for (int c = 0; c < static_cast<int>(grid[r].size()); ++c) {
+                if (grid[r][c] == ' ') {
+                    for (char ch : letters) {
+                        bgf::Move<char> mv(r, c, ch);
+                        if (!sim_board.update_board(mv)) continue;
+                        int val = search_best(sim_board, depth - 1, false, alpha, beta);
+                        sim_board.undo_move(mv);
+
+                        best = std::max(best, val);
+                        alpha = std::max(alpha, best);
+                        if (beta <= alpha) return best;
+                    }
+                }
+            }
+        }
+        return (best == std::numeric_limits<int>::min()) ? 0 : best;
+    } else {
+        int best = std::numeric_limits<int>::max();
+        for (int r = 0; r < static_cast<int>(grid.size()); ++r) {
+            for (int c = 0; c < static_cast<int>(grid[r].size()); ++c) {
+                if (grid[r][c] == ' ') {
+                    for (char ch : letters) {
+                        bgf::Move<char> mv(r, c, ch);
+                        if (!sim_board.update_board(mv)) continue;
+                        int val = search_best(sim_board, depth - 1, true, alpha, beta);
+                        sim_board.undo_move(mv);
+
+                        best = std::min(best, val);
+                        beta = std::min(beta, best);
+                        if (beta <= alpha) return best;
+                    }
+                }
+            }
+        }
+        return (best == std::numeric_limits<int>::max()) ? 0 : best;
+    }
+}
+
+std::optional<bgf::Move<char>> WordSmartAI::choose_move() {
+    if (!board_ptr) {
+        return std::nullopt;
+    }
+
+    auto cloned = board_ptr->clone();
+    auto* sim_board = dynamic_cast<WordBoard*>(cloned.get());
+    if (!sim_board) {
+        return std::nullopt;
+    }
+
+    const auto& grid = sim_board->get_board_matrix();
+    auto letters = get_candidate_letters();
+
+    int best_score = std::numeric_limits<int>::min();
+    std::optional<bgf::Move<char>> best_move = std::nullopt;
+
+    for (int r = 0; r < static_cast<int>(grid.size()); ++r) {
+        for (int c = 0; c < static_cast<int>(grid[r].size()); ++c) {
+            if (grid[r][c] == ' ') {
+                for (char ch : letters) {
+                    bgf::Move<char> mv(r, c, ch);
+                    if (!sim_board->update_board(mv)) continue;
+
+                    
+                    if (sim_board->is_win(*this)) {
+                        sim_board->undo_move(mv);
+                        return mv;
+                    }
+
+                    int val = search_best(*sim_board, max_depth - 1, false,
+                                          std::numeric_limits<int>::min(),
+                                          std::numeric_limits<int>::max());
+                    sim_board->undo_move(mv);
+
+                    if (!best_move.has_value() || val > best_score) {
+                        best_score = val;
+                        best_move = mv;
+                    }
+                }
+            }
+        }
+    }
+
+    return best_move;
+}
+
 WordConsoleUI::WordConsoleUI()
     : bgf::ConsoleUI<char>(3) {
 }
@@ -129,6 +253,9 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> WordConsoleUI::setup_players()
 
         if (type == bgf::PlayerType::RANDOM) {
             return std::make_shared<bgf::RandomPlayer<char>>(name, placeholder_sym);
+        }
+        if (type == bgf::PlayerType::AI) {
+            return std::make_shared<WordSmartAI>(name, placeholder_sym, nullptr, 2);
         }
         return std::make_shared<bgf::Player<char>>(name, placeholder_sym, bgf::PlayerType::HUMAN);
     };

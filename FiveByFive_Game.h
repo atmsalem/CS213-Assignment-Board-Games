@@ -25,6 +25,27 @@ public:
     bool is_draw(const bgf::Player<char>& player) const override;
     std::unique_ptr<bgf::Board<char>> clone() const override;
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
+
+    int get_three_in_a_row_count(char sym) const {
+        return count_three_in_a_row(sym);
+    }
+};
+
+class FiveByFiveSmartAI : public bgf::Player<char> {
+private:
+    const FiveByFiveBoard* board_ptr;
+    char ai_symbol;
+    char opp_symbol;
+    int max_depth;
+
+    int evaluate_board(const FiveByFiveBoard& sim_board) const;
+    int minimax(FiveByFiveBoard& sim_board, int depth, bool is_maximizing, int alpha, int beta) const;
+
+public:
+    FiveByFiveSmartAI(const std::string& name, char symbol, const FiveByFiveBoard* board, int depth = 3);
+
+    void set_board(const FiveByFiveBoard* board) { board_ptr = board; }
+    std::optional<bgf::Move<char>> choose_move() override;
 };
 
 class FiveByFiveConsoleUI : public bgf::ConsoleUI<char> {

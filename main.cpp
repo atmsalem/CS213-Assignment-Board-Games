@@ -5,6 +5,7 @@
 #include "Word_Game.h"
 #include "Misere_game.h"
 #include "Diamond_game.h"
+#include "Obstacles_Game.h"
 
 #include <iostream>
 #include <limits>
@@ -53,6 +54,12 @@ void play_five_by_five_game() {
     auto board = std::make_shared<FiveByFiveBoard>();
     auto players = ui->setup_players();
 
+    for (auto& player : players) {
+        if (auto smart_ai = std::dynamic_pointer_cast<FiveByFiveSmartAI>(player)) {
+            smart_ai->set_board(board.get());
+        }
+    }
+
     bgf::GameEngine<char> engine(board, players, ui);
     engine.run();
 }
@@ -61,6 +68,12 @@ void play_word_game() {
     auto ui = std::make_shared<WordConsoleUI>();
     auto board = std::make_shared<WordBoard>("dic.txt");
     auto players = ui->setup_players();
+
+    for (auto& player : players) {
+        if (auto smart_ai = std::dynamic_pointer_cast<WordSmartAI>(player)) {
+            smart_ai->set_board(board.get());
+        }
+    }
 
     bgf::GameEngine<char> engine(board, players, ui);
     engine.run();
@@ -84,6 +97,21 @@ void play_diamond_game() {
     engine.run();
 }
 
+void play_obstacles_game() {
+    auto ui = std::make_shared<ObstaclesConsoleUI>();
+    auto board = std::make_shared<ObstaclesBoard>();
+    auto players = ui->setup_players();
+
+    for (auto& player : players) {
+        if (auto smart_ai = std::dynamic_pointer_cast<ObstaclesSmartAI>(player)) {
+            smart_ai->set_board(board.get());
+        }
+    }
+
+    bgf::GameEngine<char> engine(board, players, ui);
+    engine.run();
+}
+
 } // namespace
 
 int main() {
@@ -97,10 +125,11 @@ int main() {
         std::cout << "4. Word Tic-Tac-Toe (#4)\n";
         std::cout << "5. Misere Tic-Tac-Toe\n";
         std::cout << "6. Diamond Tic-Tac-Toe\n";
+        std::cout << "7. Obstacles Tic-Tac-Toe (#10)\n";
         std::cout << "0. Exit\n";
         std::cout << "Choose an option: ";
 
-        int choice = read_menu_choice(0, 6);
+        int choice = read_menu_choice(0, 7);
 
         if (choice == 0) {
             std::cout << "Exiting program. Good luck!\n";
@@ -117,6 +146,8 @@ int main() {
             play_misere_game();
         } else if (choice == 6) {
             play_diamond_game();
+        } else if (choice == 7) {
+            play_obstacles_game();
         }
     }
 

@@ -1,4 +1,5 @@
 #include "FiveByFive_Game.h"
+#include <algorithm>
 #include <iostream>
 #include <limits>
 
@@ -120,6 +121,105 @@ std::vector<bgf::Move<char>> FiveByFiveBoard::get_valid_moves(char symbol) const
     return moves;
 }
 
+FiveByFiveSmartAI::FiveByFiveSmartAI(const std::string& name, char symbol,
+                                     const FiveByFiveBoard* board, int depth)
+    : bgf::Player<char>(name, symbol, bgf::PlayerType::AI),
+      board_ptr(board),
+      ai_symbol(symbol),
+      opp_symbol((symbol == 'X') ? 'O' : 'X'),
+      max_depth(depth) {
+}
+
+int FiveByFiveSmartAI::evaluate_board(const FiveByFiveBoard& sim_board) const {
+    int ai_lines = sim_board.get_three_in_a_row_count(ai_symbol);
+    int opp_lines = sim_board.get_three_in_a_row_count(opp_symbol);
+    int score = (ai_lines - opp_lines) * 100;
+
+    auto ai_moves = sim_board.get_valid_moves(ai_symbol);
+    for (const auto& m : ai_moves) {
+        int r = m.get_x();
+        int c = m.get_y();
+        if (r >= 1 && r <= 3 && c >= 1 && c <= 3) {
+            score += 2;
+        } else {
+            score += 1;
+        }
+    }
+
+    return score;
+}
+
+int FiveByFiveSmartAI::minimax(FiveByFiveBoard& sim_board, int depth, bool is_maximizing,
+                              int alpha, int beta) const {
+    char current_sym = is_maximizing ? ai_symbol : opp_symbol;
+    auto moves = sim_board.get_valid_moves(current_sym);
+
+    if (depth == 0 || moves.empty()) {
+        return evaluate_board(sim_board);
+    }
+
+    if (is_maximizing) {
+        int best = std::numeric_limits<int>::min();
+        for (const auto& move : moves) {
+            if (!sim_board.update_board(move)) continue;
+            int val = minimax(sim_board, depth - 1, false, alpha, beta);
+            sim_board.undo_move(move);
+
+            best = std::max(best, val);
+            alpha = std::max(alpha, best);
+            if (beta <= alpha) break;
+        }
+        return (best == std::numeric_limits<int>::min()) ? 0 : best;
+    } else {
+        int best = std::numeric_limits<int>::max();
+        for (const auto& move : moves) {
+            if (!sim_board.update_board(move)) continue;
+            int val = minimax(sim_board, depth - 1, true, alpha, beta);
+            sim_board.undo_move(move);
+
+            best = std::min(best, val);
+            beta = std::min(beta, best);
+            if (beta <= alpha) break;
+        }
+        return (best == std::numeric_limits<int>::max()) ? 0 : best;
+    }
+}
+
+std::optional<bgf::Move<char>> FiveByFiveSmartAI::choose_move() {
+    if (!board_ptr) {
+        return std::nullopt;
+    }
+
+    auto cloned_ptr = board_ptr->clone();
+    auto* sim_board = dynamic_cast<FiveByFiveBoard*>(cloned_ptr.get());
+    if (!sim_board) {
+        return std::nullopt;
+    }
+
+    auto moves = sim_board->get_valid_moves(ai_symbol);
+    if (moves.empty()) {
+        return std::nullopt;
+    }
+
+    int best_score = std::numeric_limits<int>::min();
+    bgf::Move<char> best_move = moves.front();
+
+    for (const auto& move : moves) {
+        if (!sim_board->update_board(move)) continue;
+        int score = minimax(*sim_board, max_depth - 1, false,
+                            std::numeric_limits<int>::min(),
+                            std::numeric_limits<int>::max());
+        sim_board->undo_move(move);
+
+        if (score > best_score) {
+            best_score = score;
+            best_move = move;
+        }
+    }
+
+    return best_move;
+}
+
 FiveByFiveConsoleUI::FiveByFiveConsoleUI()
     : bgf::ConsoleUI<char>(5) {
 }
@@ -132,8 +232,9 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> FiveByFiveConsoleUI::setup_pla
         switch (type) {
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
-        case bgf::PlayerType::HUMAN:
         case bgf::PlayerType::AI:
+            return std::make_shared<FiveByFiveSmartAI>(name, symbol, nullptr, 3);
+        case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
         }

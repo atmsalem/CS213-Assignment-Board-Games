@@ -29,6 +29,23 @@ public:
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
 
+class WordSmartAI : public bgf::Player<char> {
+private:
+    const WordBoard* board_ptr;
+    char ai_symbol;
+    int max_depth;
+
+    std::vector<char> get_candidate_letters() const;
+    int score_state(const WordBoard& sim_board, int depth, bool is_ai_turn) const;
+    int search_best(WordBoard& sim_board, int depth, bool is_ai_turn, int alpha, int beta) const;
+
+public:
+    WordSmartAI(const std::string& name, char symbol, const WordBoard* board, int depth = 2);
+
+    void set_board(const WordBoard* board) { board_ptr = board; }
+    std::optional<bgf::Move<char>> choose_move() override;
+};
+
 class WordConsoleUI : public bgf::ConsoleUI<char> {
 public:
     WordConsoleUI();
