@@ -369,13 +369,13 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 
         // Left Sidebar: Game Selector Buttons (IDs 1..11)
         const char* menuLabels[11] = {
-            "1. Numerical (#9)",
-            "2. Memory (#13)",
+            "1. Numerical",
+            "2. Memory",
             "3. 5x5 Tic-Tac-Toe",
             "4. Word Tic-Tac-Toe",
             "5. Misere Tic-Tac-Toe",
             "6. Diamond Tic-Tac-Toe",
-            "7. Obstacles (#10)",
+            "7. Obstacles",
             "8. 4x4 Moving",
             "9. Pyramid",
             "10. SUS",

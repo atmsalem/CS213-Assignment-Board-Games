@@ -1,0 +1,2 @@
+g++ -std=c++17 -g -mwindows App_Windows.cpp Diamond_game.cpp FiveByFive_Game.cpp FourByFour_Game.cpp FourInARow_Game.cpp Memory_Game.cpp Misere_game.cpp Numerical_Game.cpp Obstacles_Games.cpp Pyramid_Game.cpp SUS_Game.cpp Word_Game.cpp -o BoardGamesGUI.exe
+.\BoardGamesGUI.exe

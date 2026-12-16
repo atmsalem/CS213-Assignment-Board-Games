@@ -159,13 +159,13 @@ int main() {
         std::cout << "\n====================================\n";
         std::cout << "          FCAI Board Games Menu\n";
         std::cout << "====================================\n";
-        std::cout << "1. Numerical Tic-Tac-Toe (#9)\n";
-        std::cout << "2. Memory Tic-Tac-Toe (#13)\n";
-        std::cout << "3. 5x5 Tic Tac Toe (#3)\n";
-        std::cout << "4. Word Tic-Tac-Toe (#4)\n";
+        std::cout << "1. Numerical Tic-Tac-Toe\n";
+        std::cout << "2. Memory Tic-Tac-Toe\n";
+        std::cout << "3. 5x5 Tic Tac Toe\n";
+        std::cout << "4. Word Tic-Tac-Toe\n";
         std::cout << "5. Misere Tic-Tac-Toe\n";
         std::cout << "6. Diamond Tic-Tac-Toe\n";
-        std::cout << "7. Obstacles Tic-Tac-Toe (#10)\n";
+        std::cout << "7. Obstacles Tic-Tac-Toe\n";
         std::cout << "8. Four By Four Tic-Tac-Toe\n";
         std::cout << "9. Pyramid Tic-Tac-Toe\n";
         std::cout << "10. SUS Tic-Tac-Toe\n";
